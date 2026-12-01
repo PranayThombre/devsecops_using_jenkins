@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -10,8 +9,8 @@ pipeline {
 
         stage("Code") {
             steps {
-                git url: "https://github.com/LondheShubham153/node-todo-cicd.git",
-                    branch: "master"
+                git url: "https://github.com/PranayThombre/devsecops_using_jenkins.git",
+                    branch: "main"
 
                 echo "Code Cloned Successfully"
             }
@@ -48,6 +47,23 @@ pipeline {
                 dependencyCheckPublisher(
                     pattern: '**/dependency-check-report.xml'
                 )
+            }
+        }
+         stage("Build & Test"){
+            steps{
+                sh 'docker build -t node-app-devsecops:latest .'
+                echo "Code Built Successfully"
+            }
+        }
+        stage("Trivy"){
+            steps{
+                sh "trivy image node-app-devsecops"
+            }
+        }
+        stage("Deploy"){
+            steps{
+                sh "docker compose down && docker compose up -d"
+                echo "App Deployed Successfully"
             }
         }
     }
