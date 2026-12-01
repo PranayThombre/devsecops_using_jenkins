@@ -1,0 +1,54 @@
+
+pipeline {
+    agent any
+
+    environment {
+        SONAR_HOME = tool "Sonar"
+    }
+
+    stages {
+
+        stage("Code") {
+            steps {
+                git url: "https://github.com/LondheShubham153/node-todo-cicd.git",
+                    branch: "master"
+
+                echo "Code Cloned Successfully"
+            }
+        }
+
+        stage("SonarQube Analysis") {
+            steps {
+                withSonarQubeEnv("Sonar") {
+                    sh """
+                        $SONAR_HOME/bin/sonar-scanner \
+                        -Dsonar.projectName=nodetodo \
+                        -Dsonar.projectKey=nodetodo
+                    """
+                }
+            }
+        }
+
+        stage("SonarQube Quality Gates") {
+            steps {
+                timeout(time: 1, unit: "MINUTES") {
+                    waitForQualityGate abortPipeline: false
+                }
+            }
+        }
+
+        stage("OWASP") {
+            steps {
+                dependencyCheck(
+                    odcInstallation: 'OWASP',
+                    nvdCredentialsId: 'nvd-api-key',
+                    additionalArguments: '--scan ./ --format XML --format HTML'
+                )
+
+                dependencyCheckPublisher(
+                    pattern: '**/dependency-check-report.xml'
+                )
+            }
+        }
+    }
+}
