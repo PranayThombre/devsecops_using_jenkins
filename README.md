@@ -760,6 +760,10 @@ http://<JENKINS-SERVER-IP>:8000/todo
 
 ---
 
+## Screenshots
+
+![Screenshot 1](./screenshots/12-application-running02.png)
+
 ## 🔍 Testing and Validation
 
 Use these commands to verify the different components.
